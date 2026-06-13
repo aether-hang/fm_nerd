@@ -2,7 +2,30 @@
 
 PyTorch implementation of **FM-NeRD** — disentangled dataset distillation using compact low-frequency DCT codes and a shared conditional neural field with FiLM modulation.
 
-## Architecture
+## Paper
+
+### Abstract
+Distilling a large-scale dataset into a small yet informative one represents a vital research endeavor, as it mitigates the substantial costs of data storage and model training. A crucial branch of research focuses on parameterizing the synthetic data via the neural field to balance storage efficiency and expressive capability. However, existing parameterization methods often face a challenging trade-off: some approaches are parameter-efficient but struggle to represent the high-frequency details critical for class discrimination, while others, employing a neural field to parameterize a synthetic instance, achieve high expressiveness at the cost of significant parameter redundancy and entangle shared structural priors with instance-specific features. To address these limitations, we propose FM-NeRD, a novel framework that disentangles data representation into macro-structure and micro-details. Specifically, FM-NeRD first encodes an instance’s macro-structure as a compact low-frequency code. This code then modulates a single neural field shared across all instances, which acts as a universal renderer for high-frequency micro-details. By combining the compactness of frequency-domain structural codes with the expressive power of a shared neural field, our design effectively eliminates parameter redundancy and representation entanglement. Extensive experiments demonstrate that our method achieves state-of-the-art performance across various benchmarks, outperforming baseline methods, particularly on high-resolution datasets.
+
+### Introduction
+The main contributions of our work are summarized as follows:
+- We propose a disentangled and shared framework FM-NeRD for DD. By separating instance representation into a low-frequency structural code and using neural field as a detail renderer, FM-NeRD resolves the parameter redundancy and feature entanglement issues.
+- We are the first to incorporate a generative prior into the parameterization process by training a latent diffusion model on the structural codes. This allows for the synthesis of more diverse and realistic structures by sampling from a learned continuous distribution.
+- We design a conditional rendering mechanism that combines frequency modulation with positional encoding. This synergy allows the compact structural code to dynamically and precisely control the feature expression of the shared renderer, enabling the faithful synthesis of high-frequency details.
+- We demonstrate that FM-NeRD achieves state-of-the-art (SOTA) performance through extensive experiments. Our method surpasses the previous SOTA method DDiF by up to 3.7\% at $128\times128$ resolution and 4.5\% at $256\times256$ resolution on ImageNette with IPC=1. It also establishes new SOTA results on low-resolution datasets, outperforming DDiF by up to 2.4\% on CIFAR-100 with IPC=50.
+
+![method](./figure/method.png)
+
+### Performance
+
+![performance](./figure/Performance.png)
+
+### Visualization of Synthetic Images
+![Visualization](./figure/Visualization.png)
+
+## Code 
+
+### Architecture
 
 ```
 fmnerd/                     # Core FM-NeRD engine
@@ -30,7 +53,7 @@ voxel/                      # 3D Voxel domain
 └── datasets.py             # ModelNetDataset, ShapeNetDataset
 ```
 
-## Getting Started
+### Getting Started
 
 ```bash
 pip install -r requirements.txt
@@ -40,9 +63,9 @@ All commands are run from the project root.
 
 ---
 
-## Image Domain
+### Image Domain
 
-### CIFAR-10 (32×32)
+#### CIFAR-10 (32×32)
 
 **Gradient Matching (DC)**
 ```bash
@@ -60,7 +83,7 @@ python image/main_DM.py \
     --lr_nf 5e-5 --lr_code 1e-3
 ```
 
-### CIFAR-100 (32×32)
+#### CIFAR-100 (32×32)
 
 ```bash
 python image/main_DC.py \
@@ -74,7 +97,7 @@ python image/main_DM.py \
     --lr_nf 5e-5 --lr_code 1e-3
 ```
 
-### ImageNet Subsets (128×128, IPC=1)
+#### ImageNet Subsets (128×128, IPC=1)
 
 Supported subsets: `nette`, `woof`, `fruits`, `yellow`, `cats` (via `--model ConvNetD5`)
 
@@ -92,7 +115,7 @@ python image/main_DM.py \
     --lr_nf 5e-5 --lr_code 1e-3
 ```
 
-### ImageNet Subsets (256×256, IPC=1)
+#### ImageNet Subsets (256×256, IPC=1)
 
 ```bash
 python image/main_DC.py \
@@ -104,9 +127,9 @@ python image/main_DC.py \
 
 ---
 
-## Video Domain
+### Video Domain
 
-### miniUCF101 (16 frames, IPC=1)
+#### miniUCF101 (16 frames, IPC=1)
 
 ```bash
 python video/main_DM.py \
@@ -117,9 +140,9 @@ python video/main_DM.py \
 
 ---
 
-## 3D Voxel Domain
+### 3D Voxel Domain
 
-### ModelNet10/40 (32³, IPC=1)
+#### ModelNet10/40 (32³, IPC=1)
 
 **Gradient Matching (DC)**
 ```bash
@@ -137,7 +160,7 @@ python voxel/main_DM.py \
     --res 32 --lr_nf 5e-5 --lr_code 1e-3
 ```
 
-### ShapeNet (32³, IPC=1)
+#### ShapeNet (32³, IPC=1)
 
 ```bash
 python voxel/main_DC.py \
@@ -148,7 +171,7 @@ python voxel/main_DC.py \
 
 ---
 
-## Key Hyperparameters
+### Key Hyperparameters
 
 | Parameter | Description | Image | Video | Voxel |
 |-----------|-------------|-------|-------|-------|
@@ -165,7 +188,7 @@ python voxel/main_DC.py \
 
 Defaults per dataset/IPC are in `fmnerd/hyper_params.py`.
 
-## Evaluation Modes
+### Evaluation Modes
 
 | Flag | Behavior |
 |------|----------|
@@ -174,7 +197,7 @@ Defaults per dataset/IPC are in `fmnerd/hyper_params.py`.
 | `W` | Width ablation: ConvNetW32/64/128/256 |
 | `D` | Depth ablation: ConvNetD1-D4 |
 
-## References
+### References
 
 - *SIREN: Implicit Neural Representations with Periodic Activation Functions*
 - *Dataset Condensation with Gradient Matching (DC)*
